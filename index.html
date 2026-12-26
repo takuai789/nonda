@@ -23,7 +23,7 @@
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif; }
-  body { padding-bottom: calc(110px + var(--safe-b)); -webkit-user-select: none; user-select: none; }
+  body { padding-bottom: calc(166px + var(--safe-b)); -webkit-user-select: none; user-select: none; }
   button { font: inherit; color: inherit; touch-action: manipulation; }
   .nav { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: flex-end; height: calc(52px + var(--safe-t)); padding: var(--safe-t) 10px 0; background: var(--bg); }
   .nav .title { position: absolute; left: 0; right: 0; bottom: 0; height: 52px; line-height: 52px; text-align: center; font-weight: 900; font-size: 18px; color: var(--ink); letter-spacing: .12em; pointer-events: none; }
@@ -63,9 +63,32 @@
   .day.future .dn { color: var(--faint); font-weight: 500; }
   .foot { margin: 12px 4px 0; font-size: 12.5px; color: var(--sub); line-height: 1.6; }
   .foot button { border: 0; background: none; color: var(--ink); font-weight: 700; padding: 8px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  .fab { position: fixed; left: 16px; right: 16px; bottom: calc(18px + var(--safe-b)); z-index: 6; max-width: 488px; margin: 0 auto; border: 0; border-radius: 18px; padding: 17px; background: var(--ink); color: #fff; font-weight: 900; font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; box-shadow: 0 8px 22px rgba(30,46,79,.24); }
+  .fab { position: fixed; left: 16px; right: 16px; bottom: calc(72px + var(--safe-b)); z-index: 6; max-width: 488px; margin: 0 auto; border: 0; border-radius: 18px; padding: 17px; background: var(--ink); color: #fff; font-weight: 900; font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; box-shadow: 0 8px 22px rgba(30,46,79,.24); }
   .fab svg { width: 25px; height: 25px; }
   .fab.on { background: var(--amber); color: var(--ink); box-shadow: 0 8px 22px rgba(160,110,20,.22); }
+  .fab[hidden] { display: none; }
+  body.ana { padding-bottom: calc(88px + var(--safe-b)); }
+  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 7; display: flex; justify-content: center; gap: 8px; padding: 6px 16px calc(6px + var(--safe-b)); background: var(--bg); border-top: .5px solid var(--sep); }
+  .tabbar button { flex: 1; max-width: 200px; border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 700; color: var(--sub); padding: 4px 0; cursor: pointer; }
+  .tabbar svg { width: 24px; height: 24px; } .tabbar button.on { color: var(--ink); }
+  /* 分析 */
+  .per { display: grid; grid-template-columns: repeat(3, 1fr); background: rgba(30,46,79,.08); border-radius: 12px; padding: 3px; margin-top: 4px; }
+  .per button { border: 0; border-radius: 10px; background: none; font-weight: 700; font-size: 13.5px; padding: 9px 0; color: var(--sub); cursor: pointer; } .per button.on { background: var(--card); color: var(--ink); }
+  .rng { font-size: 12px; color: var(--sub); margin: 8px 4px 0; }
+  .a-card { background: var(--card); border-radius: 20px; padding: 16px; margin-top: 12px; }
+  .a-card h2 { font-size: 15px; font-weight: 900; color: var(--ink); margin: 0; } .a-card .sb { font-size: 12px; color: var(--sub); margin: 2px 0 8px; line-height: 1.6; }
+  .top .big { font-size: 46px; font-weight: 900; line-height: 1.1; color: var(--ink); margin-top: 4px; } .top .big i { font-style: normal; font-size: 18px; margin-left: 2px; }
+  .top p { margin: 4px 0 0; font-size: 13.5px; color: var(--text); line-height: 1.6; } .top p.good { color: #B23F28; font-weight: 700; }
+  .kp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .kp div { background: var(--card); border-radius: 16px; padding: 13px 14px; } .kp small { display: block; font-size: 12px; font-weight: 700; color: var(--sub); }
+  .kp b { font-size: 25px; font-weight: 900; color: var(--ink); line-height: 1.35; } .kp b i { font-style: normal; font-size: 12.5px; margin-left: 2px; } .kp span { display: block; font-size: 11.5px; color: var(--sub); line-height: 1.45; }
+  .find { margin: 8px 0 0; padding: 0; list-style: none; } .find li { font-size: 14.5px; line-height: 1.6; padding: 9px 0; border-top: 1px solid var(--sep); } .find li:first-child { border-top: 0; } .find b { color: var(--ink); font-weight: 900; }
+  .leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--sub); margin: 0 0 8px; } .leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+  .br { display: grid; grid-template-columns: 62px 1fr 58px; gap: 10px; align-items: center; padding: 6px 0; font-size: 13.5px; } .br.wd { grid-template-columns: 22px 1fr 58px; }
+  .br .l { font-weight: 700; color: var(--ink); white-space: nowrap; } .br .v { text-align: right; color: var(--sub); font-size: 12px; white-space: nowrap; } .br .v b { font-size: 15px; color: var(--ink); font-weight: 900; }
+  .bar { display: flex; gap: 2px; height: 14px; border-radius: 4px; background: #F1EFEA; overflow: hidden; } .bar i { display: block; height: 100%; } .bar i:last-child { border-radius: 0 4px 4px 0; }
+  .c-shigoto { background: #3B5BA5; } .c-hoka { background: #D08A0C; } .c-none { background: #A9ADB8; }
+  .nodata { font-size: 14px; color: var(--sub); line-height: 1.8; text-align: center; padding: 14px 0; }
   .scrim { position: fixed; inset: 0; z-index: 20; background: rgba(20,26,36,.34); opacity: 0; pointer-events: none; transition: opacity .25s; }
   .scrim.on { opacity: 1; pointer-events: auto; }
   .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; background: var(--bg); border-radius: 20px 20px 0 0; transform: translateY(105%); visibility: hidden; transition: transform .3s cubic-bezier(.2,.8,.2,1), visibility 0s .3s; padding: 8px 16px calc(20px + var(--safe-b)); max-width: 560px; margin: 0 auto; }
@@ -84,7 +107,7 @@
   .dlg button { border: 0; background: none; font-weight: 700; font-size: 15px; padding: 10px 12px; color: var(--sub); } .dlg button.y { color: var(--ink); }
   .toast { position: fixed; left: 50%; top: calc(60px + var(--safe-t)); transform: translate(-50%, -16px); background: rgba(30,38,52,.94); color: #fff; font-size: 13.5px; font-weight: 700; padding: 10px 16px; border-radius: 12px; opacity: 0; pointer-events: none; transition: .22s; z-index: 60; white-space: nowrap; }
   .toast.on { opacity: 1; transform: translate(-50%, 0); }
-  #updateBanner { display: none; position: fixed; left: 16px; right: 16px; bottom: calc(88px + var(--safe-b)); z-index: 30; border: 0; background: var(--ink); color: #fff; border-radius: 14px; padding: 14px 16px; font-weight: 700; font-size: 14px; justify-content: center; cursor: pointer; }
+  #updateBanner { display: none; position: fixed; left: 16px; right: 16px; bottom: calc(142px + var(--safe-b)); z-index: 30; border: 0; background: var(--ink); color: #fff; border-radius: 14px; padding: 14px 16px; font-weight: 700; font-size: 14px; justify-content: center; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -93,7 +116,12 @@
   <button class="icon-btn" id="setBtn" aria-label="設定"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.7"/><circle cx="8" cy="17" r="2.7"/></svg></button>
 </div>
 <main id="main"></main>
+<main id="ana" hidden></main>
 <button class="fab" id="fab"></button>
+<nav class="tabbar" id="tabbar">
+  <button data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 3v3M16 3v3"/></svg>カレンダー</button>
+  <button data-tab="ana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>分析</button>
+</nav>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet"></div>
 <input type="file" id="file" accept="application/json,.json" hidden>
@@ -102,7 +130,7 @@
 
 <script>
 (() => {
-  const APP_VERSION = '1.2.0';
+  const APP_VERSION = '1.3.0';
   const $ = (id) => document.getElementById(id);
   const WD = ['日', '月', '火', '水', '木', '金', '土'];
   const pad = (n) => String(n).padStart(2, '0');
@@ -181,6 +209,7 @@
 
   // ---------- 表示 ----------
   function render() {
+    if (tab === 'ana') renderAna();
     const t = todayISO(), thisM = t.slice(0, 7);
     if (!calMonth) calMonth = thisM;
     const [y, m] = calMonth.split('-').map(Number), lead = new Date(y, m - 1, 1).getDay(), dim = new Date(y, m, 0).getDate();
@@ -217,6 +246,79 @@
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiped = Date.now(); move(dx < 0 ? 1 : -1); }
   });
   $('fab').onclick = () => { calMonth = null; render(); tapDay(todayISO()); };
+
+  // ---------- 分析 ----------
+  let tab = 'cal', per = 30;
+  function setTab(x) {
+    tab = x; const a = x === 'ana'; $('main').hidden = a; $('ana').hidden = !a; $('fab').hidden = a; document.body.classList.toggle('ana', a);
+    $('tabbar').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.tab === x)); render(); window.scrollTo(0, 0);
+  }
+  $('tabbar').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b && b.dataset.tab !== tab) setTab(b.dataset.tab); };
+  $('ana').addEventListener('click', (e) => { const b = e.target.closest('[data-per]'); if (b) { per = +b.dataset.per; renderAna(); } });
+  // from〜to の日ごと。今日は「のんだ」が付いたときだけ数える（まだ終わっていないため）
+  function daysIn(from, to) {
+    const t = todayISO(), out = []; for (let k = from < startDay() ? startDay() : from; k <= to; k = nextDay(k)) {
+      if (k === t && !data.days[k]) continue;
+      const [y, m, d] = k.split('-').map(Number), w = whyOf(k); out.push({ k, on: !!data.days[k], why: data.days[k] ? (w ? w[0] : 'none') : null, wd: new Date(y, m - 1, d).getDay() });
+    } return out;
+  }
+  const f1 = (x) => (Math.round(x * 10) / 10).toString();
+  function runs(list, on) { const r = []; let c = 0; for (const x of list) { if (x.on === on) c++; else { if (c) r.push(c); c = 0; } } if (c) r.push(c); return r; }
+  const cnt = (list, why) => list.filter((x) => x.on && (!why || x.why === why)).length;
+  const barOf = (list, max) => `<div class="bar">${['shigoto', 'hoka', 'none'].map((w) => { const n = cnt(list, w); return n ? `<i class="c-${w}" style="width:${n / max * 100}%"></i>` : ''; }).join('')}</div>`;
+  const legOf = (list) => cnt(list) ? `<div class="leg">${[['shigoto', '仕事'], ['hoka', '仕事以外'], ['none', '理由なし']].filter(([w]) => cnt(list, w)).map(([w, l]) => `<span><i class="c-${w}"></i>${l}</span>`).join('')}</div>` : '';
+  function renderAna() {
+    const t = todayISO(), from = per ? nextDay(t, -(per - 1)) : startDay(), L = daysIn(from, t), N = L.length, D = cnt(L), O = N - D;
+    const chips = `<div class="per">${[[30, '30日'], [90, '90日'], [0, 'ぜんぶ']].map(([v, l]) => `<button data-per="${v}" class="${per === v ? 'on' : ''}" aria-pressed="${per === v}">${l}</button>`).join('')}</div>`;
+    if (!N) { $('ana').innerHTML = chips + '<div class="a-card nodata">まだ分析できる日がありません。<br>明日から少しずつ出てきます。</div>'; return; }
+    const first = L[0].k, mdS = (k) => `${+k.slice(0, 4)}/${+k.slice(5, 7)}/${+k.slice(8)}`;
+    let h = chips + `<div class="rng">${mdS(first)}〜${mdS(L[N - 1].k)} の ${N}日分${N < 14 ? '（日数が少ないので、目安として見てください）' : ''}</div>`;
+
+    // 1. のんでない割合と、ひとつ前の同じ長さの期間との差
+    let cmp = '';
+    if (per) {
+      const pTo = nextDay(t, -per), pFrom = nextDay(pTo, -(per - 1));
+      if (startDay() <= pFrom) { const P = daysIn(pFrom, pTo), a = O / N * 100, b = (P.length - cnt(P)) / P.length * 100, g = Math.round(a) - Math.round(b);
+        cmp = g > 0 ? `<p class="good">その前の${per}日（${Math.round(b)}%）より ${g}ポイント増えました。えらい！</p>` : `<p>その前の${per}日は ${Math.round(b)}% でした${g === 0 ? '。同じペースです' : ''}。</p>`; }
+    }
+    h += `<div class="a-card top"><h2>のんでない日の割合</h2><div class="big">${Math.round(O / N * 100)}<i>%</i></div><p>のんでない日 <b>${O}日</b>　/　のんだ日 <b>${D}日</b></p>${cmp}</div>`;
+
+    // 2. おもな数字
+    const dryR = runs(L, false), onR = runs(L, true), mx = (a) => a.length ? Math.max(...a) : 0;
+    const inner = dryR.slice(L[0].on ? 0 : 1, L[N - 1].on ? undefined : -1);   // のんだ日と日にはさまれた休みだけ
+    h += `<div class="kp"><div><small>1週間あたり</small><b>${f1(D / N * 7)}<i>日</i></b><span>のんだ日の平均</span></div>
+      <div><small>休みのつづき方</small><b>${inner.length ? f1(inner.reduce((a, b) => a + b, 0) / inner.length) : '―'}<i>${inner.length ? '日' : ''}</i></b><span>のまない日がつづく長さの平均</span></div>
+      <div><small>つづけて のんでない</small><b>${mx(dryR)}<i>日</i></b><span>この期間でいちばん長く</span></div>
+      <div><small>つづけて のんだ</small><b>${mx(onR)}<i>日</i></b><span>この期間でいちばん長く</span></div></div>`;
+
+    // 3. 見えてきたこと（日数が足りるものだけ）
+    const W = [1, 2, 3, 4, 5, 6, 0].map((d) => { const l = L.filter((x) => x.wd === d); return { d, l, n: l.length, on: cnt(l), rate: l.length ? cnt(l) / l.length : 0 }; });
+    const F = [], tie = (a) => a.map((x) => WD[x.d]).join('・');
+    if (N >= 14 && D) {
+      const hi = Math.max(...W.map((x) => x.rate)), lo = Math.min(...W.map((x) => x.rate)), A = W.filter((x) => x.rate === hi), B = W.filter((x) => x.rate === lo);
+      if (hi > lo && A.length <= 2) F.push(`いちばん のみやすいのは <b>${tie(A)}曜日</b>。${A.length === 1 ? `${A[0].n}回のうち ${A[0].on}回のんでいます。` : ''}`);
+      if (hi > lo && B.length <= 3) F.push(`<b>${tie(B)}曜日</b>は${lo === 0 ? 'いちども のんでいません。えらい！' : 'いちばん のんでいません。えらい！'}`);
+      const we = L.filter((x) => x.wd === 0 || x.wd === 6), wk = L.filter((x) => x.wd > 0 && x.wd < 6), a = Math.round(cnt(wk) / wk.length * 100), b = Math.round(cnt(we) / we.length * 100);
+      F.push(`のんだ割合は、平日が <b>${a}%</b>、土日が <b>${b}%</b>。`);
+    }
+    // 前の日がのんだ日／のんでない日だったときの、次の日
+    let aOn = 0, aAll = 0, bOn = 0, bAll = 0; for (let i = 1; i < N; i++) if (nextDay(L[i - 1].k) === L[i].k) { if (L[i - 1].on) { aAll++; if (L[i].on) aOn++; } else { bAll++; if (L[i].on) bOn++; } }
+    if (aAll >= 3) F.push(`のんだ次の日は、${aAll}回のうち <b>${aAll - aOn}回</b> 休めています。${(aAll - aOn) / aAll >= .7 ? 'えらい！' : ''}`);
+    const ws = cnt(L, 'shigoto'), wh = cnt(L, 'hoka');
+    if (ws + wh >= 3) F.push(ws === wh ? 'のんだ理由は、仕事と仕事以外が <b>半々</b>。' : `のんだ理由は <b>${ws > wh ? '仕事' : '仕事以外'}</b> のほうが多め（${ws + wh}日のうち ${Math.max(ws, wh)}日）。`);
+    h += `<div class="a-card"><h2>見えてきたこと</h2>${F.length ? `<ul class="find">${F.map((x) => `<li>${x}</li>`).join('')}</ul>` : `<div class="sb" style="margin:6px 0 0">${D ? '記録が2週間ほどたまると、曜日のくせなどが出てきます。' : 'この期間は、いちども のんでいません。すごい！'}</div>`}</div>`;
+
+    if (D) {
+      // 4. 曜日ごと
+      h += `<div class="a-card"><h2>曜日ごと</h2><div class="sb">その曜日のうち、のんだ日の割合</div>${legOf(L)}${W.map((x) => `<div class="br wd"><span class="l">${WD[x.d]}</span>${x.n ? barOf(x.l, x.n) : '<div class="bar"></div>'}<span class="v">${x.n ? `<b>${x.on}</b> / ${x.n}日` : '―'}</span></div>`).join('')}</div>`;
+      // 5. 理由
+      h += `<div class="a-card"><h2>のんだ理由</h2><div class="sb">のんだ ${D}日の内わけ</div>${[['shigoto', '仕事'], ['hoka', '仕事以外'], ['none', '理由なし']].map(([w, l]) => { const n = cnt(L, w); return n || w !== 'none' ? `<div class="br"><span class="l">${l}</span><div class="bar">${n ? `<i class="c-${w}" style="width:${n / D * 100}%"></i>` : ''}</div><span class="v"><b>${n}</b>日 ${Math.round(n / D * 100)}%</span></div>` : ''; }).join('')}</div>`;
+    }
+    // 6. 月ごと（期間の選択に関係なく、直近6か月）
+    const M = []; for (let i = 5; i >= 0; i--) { const ym = addMonths(t.slice(0, 7), -i); if (ym < startDay().slice(0, 7)) continue; const [y, m] = ym.split('-').map(Number), e = `${ym}-${pad(new Date(y, m, 0).getDate())}`, l = daysIn(`${ym}-01`, e > t ? t : e); if (l.length) M.push({ ym, l }); }
+    h += `<div class="a-card"><h2>月ごと</h2><div class="sb">のんだ日数 / 数えた日数（直近6か月まで）</div>${legOf(M.flatMap((x) => x.l))}${M.map((x) => `<div class="br"><span class="l">${+x.ym.slice(0, 4) !== +t.slice(0, 4) ? `${x.ym.slice(2, 4)}年` : ''}${+x.ym.slice(5)}月</span>${barOf(x.l, x.l.length)}<span class="v"><b>${cnt(x.l)}</b> / ${x.l.length}日</span></div>`).join('')}</div>`;
+    $('ana').innerHTML = h;
+  }
 
   // ---------- 設定・バックアップ ----------
   const closeSheet = () => { $('scrim').classList.remove('on'); $('sheet').classList.remove('on'); };
@@ -272,7 +374,7 @@
   (async () => {
     try { db = await openDB(); const v = await idbGet(); if (v && v.days) data = { why: {}, ...v };
       if (!data.start) { data.start = v && v.updatedAt ? iso(new Date(v.updatedAt)) : todayISO(); await idbPut(data); } } catch (_) { toast('データを読みこめませんでした'); }
-    render();
+    setTab('cal');
   })();
   let lastDay = todayISO();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && todayISO() !== lastDay) { lastDay = todayISO(); calMonth = null; render(); } });
