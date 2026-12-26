@@ -105,12 +105,20 @@
   .nodata { font-size: 14px; color: var(--sub); line-height: 1.8; text-align: center; padding: 14px 0; }
   .scrim { position: fixed; inset: 0; z-index: 20; background: rgba(20,26,36,.34); opacity: 0; pointer-events: none; transition: opacity .25s; }
   .scrim.on { opacity: 1; pointer-events: auto; }
-  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; background: var(--bg); border-radius: 20px 20px 0 0; transform: translateY(105%); visibility: hidden; transition: transform .3s cubic-bezier(.2,.8,.2,1), visibility 0s .3s; padding: 8px 16px calc(20px + var(--safe-b)); max-width: 560px; margin: 0 auto; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); max-height: calc(var(--vh, 100vh) - var(--safe-t) - 16px); overflow-y: auto; z-index: 21; background: var(--bg); border-radius: 20px 20px 0 0; transform: translateY(calc(105% + var(--kb, 0px))); visibility: hidden; transition: transform .3s cubic-bezier(.2,.8,.2,1), visibility 0s .3s; padding: 8px 16px calc(20px + var(--safe-b)); max-width: 560px; margin: 0 auto; }
   .sheet.on { transform: none; visibility: visible; transition: transform .3s cubic-bezier(.2,.8,.2,1); }
   .grab { width: 38px; height: 5px; border-radius: 3px; background: rgba(0,0,0,.15); margin: 0 auto 8px; }
   .sh-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
   .sh-h b { font-size: 17px; font-weight: 900; color: var(--ink); }
   .sh-h button { border: 0; background: none; color: var(--ink); font-weight: 700; font-size: 15px; padding: 8px; cursor: pointer; }
+  #fabQuit { position: fixed; left: 16px; right: 16px; bottom: calc(72px + var(--safe-b)); z-index: 6; max-width: 488px; width: calc(100% - 32px); margin: 0 auto; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink), 0 8px 22px rgba(30,46,79,.2); }
+  .qt { display: block; width: 100%; border: 0; border-radius: 20px; background: var(--ink); color: #fff; text-align: left; padding: 20px; margin-top: 12px; cursor: pointer; }
+  .qt > span { display: block; } .qw { font-size: 25px; font-weight: 900; line-height: 1.4; overflow-wrap: anywhere; } .qg { font-size: 15.5px; font-weight: 700; line-height: 1.5; margin-top: 12px; padding-left: 30px; position: relative; overflow-wrap: anywhere; }
+  .qg svg { position: absolute; left: 0; top: 1px; width: 22px; height: 22px; color: #FF9B84; } .qs { font-size: 12.5px; color: #C3CADB; margin-top: 10px; }
+  .in { display: block; width: 100%; border: 1.5px solid rgba(30,46,79,.25); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 17px; font-weight: 700; padding: 13px 14px; margin: 6px 0 14px; outline: none; -webkit-user-select: text; user-select: text; }
+  .in:focus { border-color: var(--ink); } .in::placeholder { color: #A5A9B4; font-weight: 500; } label.q { display: block; margin-top: 0; }
+  .qp { font-size: 14.5px; font-weight: 900; color: var(--ink); margin: -6px 2px 14px; line-height: 1.5; overflow-wrap: anywhere; } .qp:empty { display: none; }
+  .sub-btn.go { background: var(--ink); color: #fff; font-size: 16.5px; font-weight: 900; } .nodata b { color: var(--ink); }
   .sub-btn { display: block; width: 100%; border: 0; border-radius: 12px; background: var(--card); color: var(--ink); font-weight: 700; font-size: 15px; padding: 15px; margin-top: 10px; cursor: pointer; }
   .hint { font-size: 12.5px; color: var(--sub); line-height: 1.6; margin: 10px 4px 0; }
   .ver { text-align: center; color: var(--sub); font-size: 11px; margin-top: 18px; }
@@ -120,6 +128,7 @@
   .dlg div { display: flex; justify-content: flex-end; gap: 4px; }
   .dlg button { border: 0; background: none; font-weight: 700; font-size: 15px; padding: 10px 12px; color: var(--sub); } .dlg button.y { color: var(--ink); }
   .toast { position: fixed; left: 50%; top: calc(60px + var(--safe-t)); transform: translate(-50%, -16px); background: rgba(30,38,52,.94); color: #fff; font-size: 13.5px; font-weight: 700; padding: 10px 16px; border-radius: 12px; opacity: 0; pointer-events: none; transition: .22s; z-index: 60; white-space: nowrap; }
+  .toast.on.un { pointer-events: auto; } .toast button { border: 0; background: none; color: var(--amber); font-weight: 900; padding: 4px 0; margin-left: 14px; cursor: pointer; }
   .toast.on { opacity: 1; transform: translate(-50%, 0); }
   #updateBanner { display: none; position: fixed; left: 16px; right: 16px; bottom: calc(142px + var(--safe-b)); z-index: 30; border: 0; background: var(--ink); color: #fff; border-radius: 14px; padding: 14px 16px; font-weight: 700; font-size: 14px; justify-content: center; cursor: pointer; }
 </style>
@@ -131,11 +140,14 @@
 </div>
 <main id="main"></main>
 <main id="ana" hidden></main>
+<main id="quit" hidden></main>
+<button class="fab" id="fabQuit" hidden>＋ やめたものを足す</button>
 <div class="fabs" id="fabs"><button class="fab" id="fab"></button><button class="fab top" id="fabTop"></button></div>
 <div class="stamp" id="stamp" aria-hidden="true"><div></div></div>
 <nav class="tabbar" id="tabbar">
   <button data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 3v3M16 3v3"/></svg>カレンダー</button>
   <button data-tab="ana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>分析</button>
+  <button data-tab="quit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.2 9.5"/></svg>やめたもの</button>
 </nav>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet"></div>
@@ -145,7 +157,7 @@
 
 <script>
 (() => {
-  const APP_VERSION = '1.4.0';
+  const APP_VERSION = '1.5.0';
   const $ = (id) => document.getElementById(id);
   const WD = ['日', '月', '火', '水', '木', '金', '土'];
   const pad = (n) => String(n).padStart(2, '0');
@@ -159,9 +171,10 @@
   // ---------- 保存（IndexedDB 1件） ----------
   // data = { days: { 'YYYY-MM-DD': true }（のんだ日）, start: 'YYYY-MM-DD'（使い始めた日）,
   //          why: { 'YYYY-MM-DD': 'shigoto' | 'hoka' }（仕事か仕事以外か。任意。v1.1.0 の 'dasei' / 'funiki' は仕事以外として扱う）,
-  //          enkai: { 'YYYY-MM-DD': true }（宴会に行ったけど、のまなかった日＝最高評価。days とは同時に付かない）, updatedAt }
+  //          enkai: { 'YYYY-MM-DD': true }（宴会に行ったけど、のまなかった日＝最高評価。days とは同時に付かない）,
+  //          quits: [{ id, what（やめたもの）, good（良くなったこと。任意）, since（いつごろから。任意・自由な文字）, createdAt, updatedAt }], updatedAt }
   const DB_NAME = 'nonda-db', STORE = 'kv', KEY = 'main', SCHEMA = 'nonda.v1', BK_KEY = 'nonda.lastBackupAt';
-  let db = null, data = { days: {}, why: {}, enkai: {}, updatedAt: 0 }, calMonth = null;
+  let db = null, data = { days: {}, why: {}, enkai: {}, quits: [], updatedAt: 0 }, calMonth = null;
   const openDB = () => new Promise((res, rej) => { const q = indexedDB.open(DB_NAME, 1); q.onupgradeneeded = () => q.result.createObjectStore(STORE); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
   const idbGet = () => new Promise((res, rej) => { const r = db.transaction(STORE).objectStore(STORE).get(KEY); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
   const idbPut = (v) => new Promise((res, rej) => { const t = db.transaction(STORE, 'readwrite'); t.objectStore(STORE).put(v, KEY); t.oncomplete = res; t.onerror = () => rej(t.error); });
@@ -197,10 +210,10 @@
   const whyOf = (k) => data.days[k] && WHY.find((w) => w[0] === whyKey(data.why[k]));
   // 変更して保存。保存できなければ元に戻す
   async function change(fn, msg) {
-    const before = JSON.stringify([data.days, data.why, data.enkai]);
+    const before = JSON.stringify([data.days, data.why, data.enkai, data.quits]);
     fn(); render();
     try { await save(); if (msg) toast(msg); return true; }
-    catch (_) { [data.days, data.why, data.enkai] = JSON.parse(before); render(); toast('保存できませんでした'); return false; }
+    catch (_) { [data.days, data.why, data.enkai, data.quits] = JSON.parse(before); render(); toast('保存できませんでした'); return false; }
   }
   const clearDay = (k) => { delete data.days[k]; delete data.why[k]; delete data.enkai[k]; };
   const buzz = () => { try { navigator.vibrate && navigator.vibrate(14); } catch (_) {} };
@@ -234,7 +247,7 @@
 
   // ---------- 表示 ----------
   function render() {
-    if (tab === 'ana') renderAna();
+    if (tab === 'ana') renderAna(); else if (tab === 'quit') renderQuit();
     const t = todayISO(), thisM = t.slice(0, 7);
     if (!calMonth) calMonth = thisM;
     const [y, m] = calMonth.split('-').map(Number), lead = new Date(y, m - 1, 1).getDay(), dim = new Date(y, m, 0).getDate();
@@ -281,7 +294,7 @@
   // ---------- 分析 ----------
   let tab = 'cal', per = 30;
   function setTab(x) {
-    tab = x; const a = x === 'ana'; $('main').hidden = a; $('ana').hidden = !a; $('fabs').hidden = a; document.body.classList.toggle('ana', a);
+    tab = x; $('main').hidden = $('fabs').hidden = x !== 'cal'; $('ana').hidden = x !== 'ana'; $('quit').hidden = $('fabQuit').hidden = x !== 'quit'; document.body.classList.toggle('ana', x === 'ana');
     $('tabbar').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.tab === x)); render(); window.scrollTo(0, 0);
   }
   $('tabbar').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b && b.dataset.tab !== tab) setTab(b.dataset.tab); };
@@ -351,8 +364,66 @@
     $('ana').innerHTML = h;
   }
 
+  // ---------- やめたもの（「◯◯は、もうやめた。」と自分に言いきかせる一覧） ----------
+  function renderQuit() {
+    const m = $('quit'), l = [...data.quits].sort((a, b) => b.createdAt - a.createdAt); m.textContent = '';
+    if (!l.length) { m.innerHTML = '<div class="a-card nodata"><b>もうやめたものを、ここに言い切っておく。</b><br>読み返して「そう、やめたんだった」と<br>思い出すための一覧です。</div>'; return; }
+    const el = (tag, cls, text) => { const x = document.createElement(tag); x.className = cls; if (text != null) x.textContent = text; return x; };
+    for (const q of l) {
+      const b = el('button', 'qt'); b.dataset.q = q.id;
+      const h = el('span', 'qw', q.what); h.append(el('span', 'qe', 'は、'), document.createElement('br'), el('span', 'qe', 'もうやめた。')); b.append(h);
+      if (q.good) { const g = el('span', 'qg'); g.innerHTML = HANA; g.append(el('span', '', q.good)); b.append(g); }
+      if (q.since) b.append(el('span', 'qs', q.since + 'から'));
+      m.append(b);
+    }
+  }
+  $('quit').addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (b) openQuit(data.quits.find((q) => q.id === b.dataset.q)); });
+  $('fabQuit').onclick = () => openQuit(null);
+  function openQuit(q) {
+    const F = (id, label, ph, opt) => `<label class="q" for="${id}">${label}${opt ? '<small>任意</small>' : ''}</label><input class="in" id="${id}" type="text" placeholder="${ph}" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">`;
+    $('sheet').innerHTML = `<div class="grab"></div><div class="sh-h"><b>${q ? 'やめたものを直す' : 'やめたもの'}</b><button id="qClose">閉じる</button></div>
+      ${F('qWhat', 'なにをやめた？', '例：寝る前のスマホ')}<div class="qp" id="qPrev"></div>
+      ${F('qGood', '良くなったこと', '例：朝がラク', true)}${F('qSince', 'いつごろから', '例：2026年の秋', true)}
+      <button class="sub-btn go" id="qOk">${q ? '保存' : '言い切る'}</button>${q ? '<button class="undo" id="qDel">一覧から消す</button>' : ''}`;
+    const clean = (id) => $(id).value.replace(/\s+/g, ' ').trim();
+    const whatOf = () => clean('qWhat').replace(/(は、?|を、?)?(もう、?)?やめた[。！!]?$/, '') || clean('qWhat');
+    const prev = () => { const w = whatOf(); $('qPrev').textContent = w ? `「${w}は、もうやめた。」` : ''; };
+    if (q) { $('qWhat').value = q.what; $('qGood').value = q.good || ''; $('qSince').value = q.since || ''; }
+    prev(); $('qWhat').oninput = prev; $('qClose').onclick = closeSheet;
+    let busy = false;
+    const ok = async () => {
+      // 「は、もうやめた」「から」まで書いてあれば、重ならないように取る
+      const what = whatOf(), good = clean('qGood'), since = clean('qSince').replace(/から$/, ''), now = Date.now();
+      if (!what) { toast('やめたものを書いてください'); $('qWhat').focus(); return; }
+      if (busy) return; busy = true;
+      const done = await change(() => {
+        if (q) data.quits = data.quits.map((x) => x.id === q.id ? { ...x, what, good, since, updatedAt: now } : x);
+        else data.quits.push({ id: now.toString(36) + Math.random().toString(36).slice(2, 7), what, good, since, createdAt: now, updatedAt: now });
+      }, q ? '保存しました' : 'もう、やめた！');
+      busy = false; if (done) { closeSheet(); if (!q) window.scrollTo(0, 0); }
+    };
+    let comp = false, compAt = 0;   // 日本語変換の確定のEnterでは送らない
+    $('sheet').querySelectorAll('.in').forEach((f) => {
+      f.addEventListener('compositionstart', () => { comp = true; }); f.addEventListener('compositionend', () => { comp = false; compAt = Date.now(); });
+      f.addEventListener('focus', () => setTimeout(() => f.scrollIntoView({ block: 'center' }), 300));
+      f.addEventListener('keydown', (e) => { if (e.key !== 'Enter' || comp || e.isComposing || e.keyCode === 229 || Date.now() - compAt < 60) return; e.preventDefault(); ok(); });
+    });
+    $('qOk').onclick = ok;
+    if (q) $('qDel').onclick = async () => {
+      if (await change(() => { data.quits = data.quits.filter((x) => x.id !== q.id); })) { closeSheet(); toast('消しました', () => change(() => { data.quits.push(q); })); }
+    };
+    $('scrim').classList.add('on'); $('sheet').classList.add('on'); if (!q) $('qWhat').focus();
+  }
+  // キーボードが出ても入力欄が隠れないよう、見えている範囲を追いかける
+  let kbUntil = 0, kbRaf = 0;
+  const typing = () => document.activeElement && document.activeElement.classList.contains('in');
+  function kbFit() { const v = window.visualViewport, st = document.documentElement.style; st.setProperty('--kb', (v && typing() ? Math.max(0, innerHeight - v.height - v.offsetTop) : 0) + 'px'); st.setProperty('--vh', (v ? v.height : innerHeight) + 'px'); }
+  function kbLoop() { kbFit(); kbRaf = typing() || Date.now() < kbUntil ? requestAnimationFrame(kbLoop) : 0; }
+  document.addEventListener('focusin', () => { if (!kbRaf) kbLoop(); });
+  document.addEventListener('focusout', () => { kbUntil = Date.now() + 1000; if (!kbRaf) kbLoop(); });
+
   // ---------- 設定・バックアップ ----------
-  const closeSheet = () => { $('scrim').classList.remove('on'); $('sheet').classList.remove('on'); };
+  const closeSheet = () => { if (typing()) document.activeElement.blur(); $('scrim').classList.remove('on'); $('sheet').classList.remove('on'); };
   function bkText() { let t = 0; try { t = Number(localStorage.getItem(BK_KEY)) || 0; } catch (_) {} if (!t) return 'まだ一度もバックアップしていません。'; const d = Math.floor((Date.now() - t) / 86400000); return d ? `前回のバックアップから ${d}日` : '前回のバックアップ：今日'; }
   $('setBtn').onclick = () => {
     $('sheet').innerHTML = `<div class="grab"></div><div class="sh-h"><b>設定</b><button id="sClose">閉じる</button></div>
@@ -395,16 +466,25 @@
       for (const [k, v] of Object.entries(j.data.days)) if (v && /^\d{4}-\d{2}-\d{2}$/.test(k) && !data.days[k] && !data.enkai[k]) { data.days[k] = true; n++; const w = whyKey((j.data.why || {})[k]); if (WHY.some((x) => x[0] === w)) data.why[k] = w; }
       for (const [k, v] of Object.entries(j.data.enkai || {})) if (v && /^\d{4}-\d{2}-\d{2}$/.test(k) && !data.days[k] && !data.enkai[k]) { data.enkai[k] = true; n++; }
       if (/^\d{4}-\d{2}-\d{2}$/.test(j.data.start) && j.data.start < data.start) data.start = j.data.start;
-      await save(); closeSheet(); render(); toast(n ? `${n}日分を取り込みました` : '新しい記録はありませんでした');
+      let qn = 0;
+      for (const x of Array.isArray(j.data.quits) ? j.data.quits : []) if (x && typeof x.id === 'string' && typeof x.what === 'string' && x.what.trim()) {
+        const c = { id: x.id, what: x.what, good: String(x.good || ''), since: String(x.since || ''), createdAt: Number(x.createdAt) || Date.now(), updatedAt: Number(x.updatedAt) || 0 }, o = data.quits.find((y) => y.id === c.id);
+        if (!o) { data.quits.push(c); qn++; } else if (c.updatedAt > o.updatedAt) { Object.assign(o, c); qn++; }
+      }
+      await save(); closeSheet(); render(); toast(n || qn ? `${[n && `${n}日分`, qn && `やめたもの${qn}件`].filter(Boolean).join('と')}を取り込みました` : '新しい記録はありませんでした');
     } catch (_) { toast('取り込めませんでした'); }
   };
 
   let toastT = null;
-  function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1600); }
+  function toast(m, undo) {
+    const t = $('toast'); t.textContent = m;
+    if (undo) { const b = document.createElement('button'); b.textContent = '元に戻す'; b.onclick = () => { t.classList.remove('on'); undo(); }; t.appendChild(b); }
+    t.classList.toggle('un', !!undo); t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), undo ? 5000 : 1600);
+  }
 
   // ---------- 起動 ----------
   (async () => {
-    try { db = await openDB(); const v = await idbGet(); if (v && v.days) data = { why: {}, enkai: {}, ...v };
+    try { db = await openDB(); const v = await idbGet(); if (v && v.days) data = { why: {}, enkai: {}, quits: [], ...v };
       if (!data.start) { data.start = v && v.updatedAt ? iso(new Date(v.updatedAt)) : todayISO(); await idbPut(data); } } catch (_) { toast('データを読みこめませんでした'); }
     setTab('cal');
   })();
