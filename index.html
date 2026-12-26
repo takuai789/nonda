@@ -117,6 +117,7 @@
   .qg svg { position: absolute; left: 0; top: 1px; width: 22px; height: 22px; color: #FF9B84; } .qs { font-size: 12.5px; color: #C3CADB; margin-top: 10px; }
   .in { display: block; width: 100%; border: 1.5px solid rgba(30,46,79,.25); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 17px; font-weight: 700; padding: 13px 14px; margin: 6px 0 14px; outline: none; -webkit-user-select: text; user-select: text; }
   .in:focus { border-color: var(--ink); } .in::placeholder { color: #A5A9B4; font-weight: 500; } label.q { display: block; margin-top: 0; }
+  select.in { -webkit-appearance: none; appearance: none; padding-right: 40px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%231E2E4F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 15px center / 12px 8px; } select.in.none { color: #7B8090; font-weight: 500; }
   .qp { font-size: 14.5px; font-weight: 900; color: var(--ink); margin: -6px 2px 14px; line-height: 1.5; overflow-wrap: anywhere; } .qp:empty { display: none; }
   .sub-btn.go { background: var(--ink); color: #fff; font-size: 16.5px; font-weight: 900; } .nodata b { color: var(--ink); }
   .sub-btn { display: block; width: 100%; border: 0; border-radius: 12px; background: var(--card); color: var(--ink); font-weight: 700; font-size: 15px; padding: 15px; margin-top: 10px; cursor: pointer; }
@@ -157,7 +158,7 @@
 
 <script>
 (() => {
-  const APP_VERSION = '1.5.0';
+  const APP_VERSION = '1.5.1';
   const $ = (id) => document.getElementById(id);
   const WD = ['日', '月', '火', '水', '木', '金', '土'];
   const pad = (n) => String(n).padStart(2, '0');
@@ -172,7 +173,7 @@
   // data = { days: { 'YYYY-MM-DD': true }（のんだ日）, start: 'YYYY-MM-DD'（使い始めた日）,
   //          why: { 'YYYY-MM-DD': 'shigoto' | 'hoka' }（仕事か仕事以外か。任意。v1.1.0 の 'dasei' / 'funiki' は仕事以外として扱う）,
   //          enkai: { 'YYYY-MM-DD': true }（宴会に行ったけど、のまなかった日＝最高評価。days とは同時に付かない）,
-  //          quits: [{ id, what（やめたもの）, good（良くなったこと。任意）, since（いつごろから。任意・自由な文字）, createdAt, updatedAt }], updatedAt }
+  //          quits: [{ id, what（やめたもの）, good（良くなったこと。任意）, since（いつやめたか。任意・「2024年」の形。v1.5.0で書いた自由な文字もそのまま残す）, createdAt, updatedAt }], updatedAt }
   const DB_NAME = 'nonda-db', STORE = 'kv', KEY = 'main', SCHEMA = 'nonda.v1', BK_KEY = 'nonda.lastBackupAt';
   let db = null, data = { days: {}, why: {}, enkai: {}, quits: [], updatedAt: 0 }, calMonth = null;
   const openDB = () => new Promise((res, rej) => { const q = indexedDB.open(DB_NAME, 1); q.onupgradeneeded = () => q.result.createObjectStore(STORE); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
@@ -383,17 +384,21 @@
     const F = (id, label, ph, opt) => `<label class="q" for="${id}">${label}${opt ? '<small>任意</small>' : ''}</label><input class="in" id="${id}" type="text" placeholder="${ph}" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">`;
     $('sheet').innerHTML = `<div class="grab"></div><div class="sh-h"><b>${q ? 'やめたものを直す' : 'やめたもの'}</b><button id="qClose">閉じる</button></div>
       ${F('qWhat', 'なにをやめた？', '例：寝る前のスマホ')}<div class="qp" id="qPrev"></div>
-      ${F('qGood', '良くなったこと', '例：朝がラク', true)}${F('qSince', 'いつごろから', '例：2026年の秋', true)}
+      ${F('qGood', '良くなったこと', '例：朝がラク', true)}<label class="q" for="qSince">いつやめた？<small>任意</small></label><select class="in" id="qSince"></select>
       <button class="sub-btn go" id="qOk">${q ? '保存' : '言い切る'}</button>${q ? '<button class="undo" id="qDel">一覧から消す</button>' : ''}`;
     const clean = (id) => $(id).value.replace(/\s+/g, ' ').trim();
     const whatOf = () => clean('qWhat').replace(/(は、?|を、?)?(もう、?)?やめた[。！!]?$/, '') || clean('qWhat');
     const prev = () => { const w = whatOf(); $('qPrev').textContent = w ? `「${w}は、もうやめた。」` : ''; };
-    if (q) { $('qWhat').value = q.what; $('qGood').value = q.good || ''; $('qSince').value = q.since || ''; }
+    if (q) { $('qWhat').value = q.what; $('qGood').value = q.good || ''; }
+    // 年で選ぶ。前に自由な文字で書いたもの（「2026年の秋」など）は、選択肢に残して消えないようにする
+    const ys = $('qSince'), old = q && q.since || '', Y = +todayISO().slice(0, 4), years = Array.from({ length: 61 }, (_, i) => `${Y - i}年`);
+    ys.append(new Option('選ばない', '')); if (old && !years.includes(old)) ys.append(new Option(old, old)); years.forEach((y) => ys.append(new Option(y, y)));
+    ys.value = old; ys.onchange = () => ys.classList.toggle('none', !ys.value); ys.onchange();
     prev(); $('qWhat').oninput = prev; $('qClose').onclick = closeSheet;
     let busy = false;
     const ok = async () => {
-      // 「は、もうやめた」「から」まで書いてあれば、重ならないように取る
-      const what = whatOf(), good = clean('qGood'), since = clean('qSince').replace(/から$/, ''), now = Date.now();
+      // 「は、もうやめた」まで書いてあれば、重ならないように取る
+      const what = whatOf(), good = clean('qGood'), since = $('qSince').value, now = Date.now();
       if (!what) { toast('やめたものを書いてください'); $('qWhat').focus(); return; }
       if (busy) return; busy = true;
       const done = await change(() => {
@@ -403,7 +408,7 @@
       busy = false; if (done) { closeSheet(); if (!q) window.scrollTo(0, 0); }
     };
     let comp = false, compAt = 0;   // 日本語変換の確定のEnterでは送らない
-    $('sheet').querySelectorAll('.in').forEach((f) => {
+    $('sheet').querySelectorAll('input.in').forEach((f) => {
       f.addEventListener('compositionstart', () => { comp = true; }); f.addEventListener('compositionend', () => { comp = false; compAt = Date.now(); });
       f.addEventListener('focus', () => setTimeout(() => f.scrollIntoView({ block: 'center' }), 300));
       f.addEventListener('keydown', (e) => { if (e.key !== 'Enter' || comp || e.isComposing || e.keyCode === 229 || Date.now() - compAt < 60) return; e.preventDefault(); ok(); });
