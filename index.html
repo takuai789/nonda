@@ -33,11 +33,11 @@
   .card { background: var(--card); border-radius: 20px; padding: 12px 12px 16px; margin-top: 8px; box-shadow: 0 1px 2px rgba(30,46,79,.05); }
   .cal-h { display: flex; align-items: center; justify-content: space-between; }
   .cal-h b { font-size: 18px; font-weight: 900; color: var(--ink); }
-  .day .wy { margin-top: 15px; font-size: 12px; font-weight: 900; line-height: 1.2; color: var(--ink); white-space: nowrap; }
+  .day .wy { margin-top: 15px; font-size: 11.5px; font-weight: 900; line-height: 1.2; color: var(--ink); white-space: nowrap; }
   .wsum { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
   .wsum span { font-size: 12px; font-weight: 700; color: var(--ink); background: #FDF1D6; border-radius: 999px; padding: 4px 11px; }
   .q { font-size: 14px; font-weight: 700; color: var(--sub); margin: 4px 2px 0; } .q small { margin-left: 8px; font-weight: 500; }
-  .sub-btn.why { font-size: 16px; padding: 16px; } .sub-btn.why.on { background: var(--amber); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .sub-btn.why { font-size: 17px; padding: 22px 8px; } .sub-btn.why.on { background: var(--amber); }
   .undo { display: block; margin: 12px auto 0; border: 0; background: none; color: #B23F28; font-weight: 700; font-size: 14px; padding: 12px; cursor: pointer; }
   .day.dry { background: #FCEBE6; } .day.dry .dn { color: #7A4A41; }
   .day.dry svg { color: #D9583F; width: 60%; height: 60%; }
@@ -102,7 +102,7 @@
 
 <script>
 (() => {
-  const APP_VERSION = '1.1.0';
+  const APP_VERSION = '1.2.0';
   const $ = (id) => document.getElementById(id);
   const WD = ['日', '月', '火', '水', '木', '金', '土'];
   const pad = (n) => String(n).padStart(2, '0');
@@ -115,7 +115,7 @@
 
   // ---------- 保存（IndexedDB 1件） ----------
   // data = { days: { 'YYYY-MM-DD': true }（のんだ日）, start: 'YYYY-MM-DD'（使い始めた日）,
-  //          why: { 'YYYY-MM-DD': 'dasei' | 'shigoto' | 'funiki' }（なぜのんだか。任意）, updatedAt }
+  //          why: { 'YYYY-MM-DD': 'shigoto' | 'hoka' }（仕事か仕事以外か。任意。v1.1.0 の 'dasei' / 'funiki' は仕事以外として扱う）, updatedAt }
   const DB_NAME = 'nonda-db', STORE = 'kv', KEY = 'main', SCHEMA = 'nonda.v1', BK_KEY = 'nonda.lastBackupAt';
   let db = null, data = { days: {}, why: {}, updatedAt: 0 }, calMonth = null;
   const openDB = () => new Promise((res, rej) => { const q = indexedDB.open(DB_NAME, 1); q.onupgradeneeded = () => q.result.createObjectStore(STORE); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
@@ -147,8 +147,9 @@
   }
 
   // ---------- 記録 ----------
-  const WHY = [['dasei', '本当に惰性', '惰性'], ['shigoto', '仕事', '仕事'], ['funiki', 'その場の雰囲気', '雰囲気']];
-  const whyOf = (k) => data.days[k] && WHY.find((w) => w[0] === data.why[k]);
+  const WHY = [['shigoto', '仕事', '仕事'], ['hoka', '仕事以外', '仕事<br>以外']];
+  const whyKey = (v) => v === 'dasei' || v === 'funiki' ? 'hoka' : v;
+  const whyOf = (k) => data.days[k] && WHY.find((w) => w[0] === whyKey(data.why[k]));
   // 変更して保存。保存できなければ元に戻す
   async function change(fn, msg) {
     const before = JSON.stringify([data.days, data.why]);
@@ -167,11 +168,11 @@
     const cur = whyOf(k);
     $('sheet').innerHTML = `<div class="grab"></div><div class="sh-h"><b>${mdw(k)}${fresh ? ' を記録しました' : ' のんだ'}</b><button id="wClose">${fresh ? '選ばない' : '閉じる'}</button></div>
       <div class="q">なぜのんだ？<small>任意</small></div>
-      ${WHY.map((w) => `<button class="sub-btn why${cur === w ? ' on' : ''}" data-w="${w[0]}" aria-pressed="${cur === w}">${w[1]}</button>`).join('')}
+      <div class="two">${WHY.map((w) => `<button class="sub-btn why${cur === w ? ' on' : ''}" data-w="${w[0]}" aria-pressed="${cur === w}">${w[1]}</button>`).join('')}</div>
       <button class="undo" id="wUndo">この日の記録を取り消す</button>`;
     $('wClose').onclick = closeSheet;
     $('sheet').querySelectorAll('[data-w]').forEach((b) => b.onclick = () => {
-      const same = data.why[k] === b.dataset.w; closeSheet();   // 選んであるものをもう一度押すと外れる
+      const same = whyKey(data.why[k]) === b.dataset.w; closeSheet();   // 選んであるものをもう一度押すと外れる
       change(() => { if (same) delete data.why[k]; else data.why[k] = b.dataset.w; }, same ? '理由を外しました' : `${mdw(k)} ${WHY.find((w) => w[0] === b.dataset.w)[1]}`);
     });
     $('wUndo').onclick = () => { closeSheet(); change(() => { delete data.days[k]; delete data.why[k]; }, `${mdw(k)} を取り消しました`); };
@@ -258,7 +259,7 @@
       const j = JSON.parse(await f.text());
       if (j.schema !== SCHEMA || !j.data || !j.data.days) { toast('NONDAのデータではありません'); return; }
       let n = 0;   // いまの記録は消さず、足りない日だけ足す
-      for (const [k, v] of Object.entries(j.data.days)) if (v && /^\d{4}-\d{2}-\d{2}$/.test(k) && !data.days[k]) { data.days[k] = true; n++; const w = (j.data.why || {})[k]; if (WHY.some((x) => x[0] === w)) data.why[k] = w; }
+      for (const [k, v] of Object.entries(j.data.days)) if (v && /^\d{4}-\d{2}-\d{2}$/.test(k) && !data.days[k]) { data.days[k] = true; n++; const w = whyKey((j.data.why || {})[k]); if (WHY.some((x) => x[0] === w)) data.why[k] = w; }
       if (/^\d{4}-\d{2}-\d{2}$/.test(j.data.start) && j.data.start < data.start) data.start = j.data.start;
       await save(); closeSheet(); render(); toast(n ? `${n}日分を取り込みました` : '新しい記録はありませんでした');
     } catch (_) { toast('取り込めませんでした'); }
