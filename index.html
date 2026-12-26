@@ -33,7 +33,22 @@
   .card { background: var(--card); border-radius: 20px; padding: 12px 12px 16px; margin-top: 8px; box-shadow: 0 1px 2px rgba(30,46,79,.05); }
   .cal-h { display: flex; align-items: center; justify-content: space-between; }
   .cal-h b { font-size: 18px; font-weight: 900; color: var(--ink); }
-  .cal-h b small { font-size: 13px; font-weight: 700; color: var(--amber-deep); margin-left: 8px; }
+  .day .wy { margin-top: 15px; font-size: 12px; font-weight: 900; line-height: 1.2; color: var(--ink); white-space: nowrap; }
+  .wsum { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+  .wsum span { font-size: 12px; font-weight: 700; color: var(--ink); background: #FDF1D6; border-radius: 999px; padding: 4px 11px; }
+  .q { font-size: 14px; font-weight: 700; color: var(--sub); margin: 4px 2px 0; } .q small { margin-left: 8px; font-weight: 500; }
+  .sub-btn.why { font-size: 16px; padding: 16px; } .sub-btn.why.on { background: var(--amber); }
+  .undo { display: block; margin: 12px auto 0; border: 0; background: none; color: #B23F28; font-weight: 700; font-size: 14px; padding: 12px; cursor: pointer; }
+  .day.dry { background: #FCEBE6; } .day.dry .dn { color: #7A4A41; }
+  .day.dry svg { color: #D9583F; width: 60%; height: 60%; }
+  .praise { display: flex; align-items: center; gap: 14px; padding: 15px 16px; background: #FCEBE6; box-shadow: none; }
+  .praise .hana svg { display: block; width: 62px; height: 62px; color: #D9583F; }
+  .praise b { font-size: 19px; font-weight: 900; color: var(--ink); line-height: 1.35; }
+  .praise p { margin: 2px 0 0; font-size: 14.5px; font-weight: 700; color: #B23F28; line-height: 1.5; }
+  .praise small { display: block; margin-top: 5px; font-size: 12px; color: #6B5450; }
+  .sum { display: flex; justify-content: center; gap: 22px; margin-top: 14px; font-size: 13px; font-weight: 700; color: var(--sub); }
+  .sum span { display: flex; align-items: center; gap: 5px; } .sum svg { width: 19px; height: 19px; } .sum b { font-size: 18px; font-weight: 900; color: var(--ink); }
+  .sum .d svg { color: #D9583F; } .sum .o svg { color: var(--amber-deep); }
   .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 8px; }
   .wh { text-align: center; font-size: 11px; font-weight: 700; color: var(--sub); padding-bottom: 2px; }
   .wh.su { color: #C8443F; } .wh.sa { color: #3565C4; }
@@ -87,7 +102,7 @@
 
 <script>
 (() => {
-  const APP_VERSION = '1.0.0';
+  const APP_VERSION = '1.1.0';
   const $ = (id) => document.getElementById(id);
   const WD = ['日', '月', '火', '水', '木', '金', '土'];
   const pad = (n) => String(n).padStart(2, '0');
@@ -95,26 +110,72 @@
   const todayISO = () => iso(new Date());
   const mdw = (s) => { const [y, m, d] = s.split('-').map(Number); return `${m}/${d}（${WD[new Date(y, m - 1, d).getDay()]}）`; };
   const addMonths = (ym, n) => { const [y, m] = ym.split('-').map(Number); return iso(new Date(y, m - 1 + n, 1)).slice(0, 7); };
+  const HANA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a3.4 3.4 0 0 1 5 1.8 3.4 3.4 0 0 1 3 4.5 3.4 3.4 0 0 1 0 5 3.4 3.4 0 0 1-3 4.5 3.4 3.4 0 0 1-5 1.8 3.4 3.4 0 0 1-5-1.8 3.4 3.4 0 0 1-3-4.5 3.4 3.4 0 0 1 0-5A3.4 3.4 0 0 1 7 5a3.4 3.4 0 0 1 5-1.8z"/><path d="M12.2 12.2a1.3 1.3 0 0 0-1.8-1.2 2.3 2.3 0 0 0-.5 3.3 3.2 3.2 0 0 0 4.8.2 4 4 0 0 0-.5-5.7"/></svg>';
   const MUG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.500h11V18a2.5 2.5 0 0 1-2.5 2.500h-6A2.5 2.5 0 0 1 5 18z"/><path d="M16 11.500h1.500A2.5 2.5 0 0 1 20 14v1a2.5 2.5 0 0 1-2.5 2.500H16"/><path d="M5 9.500a2.8 2.8 0 0 1 1.6-4.6 3.6 3.6 0 0 1 6.6-.4A2.9 2.9 0 0 1 16 9.5"/><path d="M9 13v4M12 13v4"/></svg>';
 
   // ---------- 保存（IndexedDB 1件） ----------
-  // data = { days: { 'YYYY-MM-DD': true }, updatedAt }
+  // data = { days: { 'YYYY-MM-DD': true }（のんだ日）, start: 'YYYY-MM-DD'（使い始めた日）,
+  //          why: { 'YYYY-MM-DD': 'dasei' | 'shigoto' | 'funiki' }（なぜのんだか。任意）, updatedAt }
   const DB_NAME = 'nonda-db', STORE = 'kv', KEY = 'main', SCHEMA = 'nonda.v1', BK_KEY = 'nonda.lastBackupAt';
-  let db = null, data = { days: {}, updatedAt: 0 }, calMonth = null;
+  let db = null, data = { days: {}, why: {}, updatedAt: 0 }, calMonth = null;
   const openDB = () => new Promise((res, rej) => { const q = indexedDB.open(DB_NAME, 1); q.onupgradeneeded = () => q.result.createObjectStore(STORE); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
   const idbGet = () => new Promise((res, rej) => { const r = db.transaction(STORE).objectStore(STORE).get(KEY); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
   const idbPut = (v) => new Promise((res, rej) => { const t = db.transaction(STORE, 'readwrite'); t.objectStore(STORE).put(v, KEY); t.oncomplete = res; t.onerror = () => rej(t.error); });
   async function save() { data.updatedAt = Date.now(); await idbPut(data); }
 
+  // ---------- のんでない日 ----------
+  // 使い始めた日（それより前に「のんだ」があればその日）から昨日までで、「のんだ」が付いていない日。今日は終わるまで数えない
+  const nextDay = (k, n = 1) => { const [y, m, d] = k.split('-').map(Number); return iso(new Date(y, m - 1, d + n)); };
+  const startDay = () => [data.start || todayISO(), ...Object.keys(data.days)].sort()[0];
+  function dryStats() {
+    const t = todayISO(), dry = new Set(); let run = 0, best = 0, prevBest = 0;
+    for (let k = startDay(); k < t; k = nextDay(k)) { if (data.days[k]) { prevBest = Math.max(prevBest, run); run = 0; } else { dry.add(k); run++; best = Math.max(best, run); } }
+    return { dry, best, prevBest, run: data.days[t] ? 0 : run, month: [...dry].filter((k) => k.startsWith(t.slice(0, 7))).length };
+  }
+  const pick = (list) => list[Number(todayISO().replace(/-/g, '')) % list.length];
+  function praise(s) {
+    const n = s.run;
+    if (!s.dry.size) return ['ここからスタート', 'のまなかった日には、次の日に花まるが付きます。'];
+    if (!n) return s.month ? [`今月は ${s.month}日 のんでない`, pick(['その積みかさね、えらい！', 'ちゃんと休む日をつくれてる。えらい！', '花まるがこんなに。すごい！'])]
+      : [`のんでない日、ぜんぶで ${s.dry.size}日`, 'これまでの花まるは消えません。えらい！'];
+    const big = { 7: '1週間！大きな花まるです', 14: '2週間！これはすごい', 21: '3週間！本当にすごい', 30: '30日！拍手です', 50: '50日！とんでもなくえらい', 100: '100日！伝説です', 365: '1年！言葉になりません' };
+    const msg = big[n] || (s.prevBest >= 2 && n > s.prevBest ? '自己ベスト更新中！すごい！'
+      : n === 1 ? pick(['昨日のまなかった。えらい！', '昨日はお休みできたね。えらい！', 'のまない1日、できた。えらい！'])
+      : n < 4 ? pick(['いい調子！えらい！', 'つづいてる。すごい！', 'この流れ、すてき！'])
+      : pick(['こんなにつづくなんて、すごい！', '毎日ちゃんとえらい！', '花まるがずらり。見事です！']));
+    return [`${n}日つづけて のんでない`, msg];
+  }
+
   // ---------- 記録 ----------
-  async function toggle(k) {
+  const WHY = [['dasei', '本当に惰性', '惰性'], ['shigoto', '仕事', '仕事'], ['funiki', 'その場の雰囲気', '雰囲気']];
+  const whyOf = (k) => data.days[k] && WHY.find((w) => w[0] === data.why[k]);
+  // 変更して保存。保存できなければ元に戻す
+  async function change(fn, msg) {
+    const before = JSON.stringify([data.days, data.why]);
+    fn(); render();
+    try { await save(); if (msg) toast(msg); return true; }
+    catch (_) { [data.days, data.why] = JSON.parse(before); render(); toast('保存できませんでした'); return false; }
+  }
+  // 押していない日 → 記録して理由を聞く（選ばなくてもよい）／ 押してある日 → 理由の変更か取り消し
+  async function tapDay(k) {
     if (k > todayISO()) return;
-    const on = !data.days[k];
-    if (on) data.days[k] = true; else delete data.days[k];
-    render();
-    try { navigator.vibrate && navigator.vibrate(on ? 14 : 8); } catch (_) {}
-    try { await save(); toast(on ? `${mdw(k)} のんだ` : `${mdw(k)} を取り消しました`); }
-    catch (_) { if (on) delete data.days[k]; else data.days[k] = true; render(); toast('保存できませんでした'); }
+    if (data.days[k]) return openWhy(k, false);
+    try { navigator.vibrate && navigator.vibrate(14); } catch (_) {}
+    if (await change(() => { data.days[k] = true; })) openWhy(k, true);
+  }
+  function openWhy(k, fresh) {
+    const cur = whyOf(k);
+    $('sheet').innerHTML = `<div class="grab"></div><div class="sh-h"><b>${mdw(k)}${fresh ? ' を記録しました' : ' のんだ'}</b><button id="wClose">${fresh ? '選ばない' : '閉じる'}</button></div>
+      <div class="q">なぜのんだ？<small>任意</small></div>
+      ${WHY.map((w) => `<button class="sub-btn why${cur === w ? ' on' : ''}" data-w="${w[0]}" aria-pressed="${cur === w}">${w[1]}</button>`).join('')}
+      <button class="undo" id="wUndo">この日の記録を取り消す</button>`;
+    $('wClose').onclick = closeSheet;
+    $('sheet').querySelectorAll('[data-w]').forEach((b) => b.onclick = () => {
+      const same = data.why[k] === b.dataset.w; closeSheet();   // 選んであるものをもう一度押すと外れる
+      change(() => { if (same) delete data.why[k]; else data.why[k] = b.dataset.w; }, same ? '理由を外しました' : `${mdw(k)} ${WHY.find((w) => w[0] === b.dataset.w)[1]}`);
+    });
+    $('wUndo').onclick = () => { closeSheet(); change(() => { delete data.days[k]; delete data.why[k]; }, `${mdw(k)} を取り消しました`); };
+    $('scrim').classList.add('on'); $('sheet').classList.add('on');
   }
 
   // ---------- 表示 ----------
@@ -122,19 +183,23 @@
     const t = todayISO(), thisM = t.slice(0, 7);
     if (!calMonth) calMonth = thisM;
     const [y, m] = calMonth.split('-').map(Number), lead = new Date(y, m - 1, 1).getDay(), dim = new Date(y, m, 0).getDate();
-    let n = 0, cells = '<div class="day empty"></div>'.repeat(lead);
+    const s = dryStats(), [h, msg] = praise(s);
+    const wc = {}; let n = 0, dn = 0, cells = '<div class="day empty"></div>'.repeat(lead);
     for (let d = 1; d <= dim; d++) {
-      const k = `${calMonth}-${pad(d)}`, on = !!data.days[k]; if (on) n++;
+      const k = `${calMonth}-${pad(d)}`, on = !!data.days[k], dry = s.dry.has(k); if (on) n++; if (dry) dn++;
+      const w = whyOf(k); if (w) wc[w[0]] = (wc[w[0]] || 0) + 1;
       cells += k > t ? `<div class="day future"><span class="dn">${d}</span></div>`
-        : `<button class="day${on ? ' on' : ''}${k === t ? ' today' : ''}" data-day="${k}" aria-pressed="${on}" aria-label="${m}月${d}日${on ? ' のんだ' : ''}"><span class="dn">${d}</span>${on ? MUG : ''}</button>`;
+        : `<button class="day${on ? ' on' : dry ? ' dry' : ''}${k === t ? ' today' : ''}" data-day="${k}" aria-pressed="${on}" aria-label="${m}月${d}日${on ? ' のんだ' + (w ? ' ' + w[1] : '') : dry ? ' のんでない' : ''}"><span class="dn">${d}</span>${w ? '' : on ? MUG : dry ? HANA : ''}${w ? `<span class="wy">${w[2]}</span>` : ''}</button>`;
     }
     const arrow = (p) => `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="${p}"/></svg>`;
-    $('main').innerHTML = `<div class="card" id="cal"><div class="cal-h">
+    $('main').innerHTML = `<div class="card praise"><span class="hana">${HANA}</span><div><b>${h}</b><p>${msg}</p>${s.best ? `<small>今月 ${s.month}日　・　いちばん長く ${s.best}日</small>` : ''}</div></div>
+      <div class="card" id="cal"><div class="cal-h">
         <button class="icon-btn" data-mv="-1" aria-label="前の月">${arrow('15 18 9 12 15 6')}</button>
-        <b>${y}年${m}月${n ? `<small>${n}日</small>` : ''}</b>
+        <b>${y}年${m}月</b>
         <button class="icon-btn" data-mv="1" aria-label="次の月" ${calMonth < thisM ? '' : 'disabled'}>${arrow('9 18 15 12 9 6')}</button></div>
-      <div class="grid">${WD.map((w, i) => `<div class="wh${i === 0 ? ' su' : i === 6 ? ' sa' : ''}">${w}</div>`).join('')}${cells}</div></div>
-      <div class="foot">${calMonth < thisM ? '<button id="toNow">今月に戻る</button>' : '飲んだ日を押すと記録、もう一度押すと取り消し。'}</div>`;
+      <div class="grid">${WD.map((w, i) => `<div class="wh${i === 0 ? ' su' : i === 6 ? ' sa' : ''}">${w}</div>`).join('')}${cells}</div>
+      ${n || dn ? `<div class="sum"><span class="d">${HANA}のんでない <b>${dn}</b>日</span><span class="o">${MUG}のんだ <b>${n}</b>日</span></div>` : ''}${Object.keys(wc).length ? `<div class="wsum">${WHY.filter((w) => wc[w[0]]).map((w) => `<span>${w[1]} ${wc[w[0]]}日</span>`).join('')}</div>` : ''}</div>
+      <div class="foot">${calMonth < thisM ? '<button id="toNow">今月に戻る</button>' : '飲んだ日を押すと記録。もう一度押すと、理由の変更や取り消しができます。押していない日は「のんでない」になります。'}</div>`;
     const on = !!data.days[t], f = $('fab');
     f.className = 'fab' + (on ? ' on' : ''); f.innerHTML = MUG + (on ? '今日はのんだ' : '今日のんだ'); f.setAttribute('aria-pressed', on);
   }
@@ -143,14 +208,14 @@
   $('main').addEventListener('click', (e) => {
     if (Date.now() - swiped < 350) return;
     const d = e.target.closest('[data-day]'), mv = e.target.closest('[data-mv]');
-    if (d) toggle(d.dataset.day); else if (mv) move(+mv.dataset.mv); else if (e.target.id === 'toNow') { calMonth = null; render(); }
+    if (d) tapDay(d.dataset.day); else if (mv) move(+mv.dataset.mv); else if (e.target.id === 'toNow') { calMonth = null; render(); }
   });
   $('main').addEventListener('touchstart', (e) => { sx = e.target.closest('#cal') && e.touches.length === 1 ? e.touches[0].clientX : null; sy = e.touches[0].clientY; }, { passive: true });
   $('main').addEventListener('touchend', (e) => {
     if (sx == null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiped = Date.now(); move(dx < 0 ? 1 : -1); }
   });
-  $('fab').onclick = () => { calMonth = null; toggle(todayISO()); };
+  $('fab').onclick = () => { calMonth = null; render(); tapDay(todayISO()); };
 
   // ---------- 設定・バックアップ ----------
   const closeSheet = () => { $('scrim').classList.remove('on'); $('sheet').classList.remove('on'); };
@@ -193,7 +258,8 @@
       const j = JSON.parse(await f.text());
       if (j.schema !== SCHEMA || !j.data || !j.data.days) { toast('NONDAのデータではありません'); return; }
       let n = 0;   // いまの記録は消さず、足りない日だけ足す
-      for (const [k, v] of Object.entries(j.data.days)) if (v && /^\d{4}-\d{2}-\d{2}$/.test(k) && !data.days[k]) { data.days[k] = true; n++; }
+      for (const [k, v] of Object.entries(j.data.days)) if (v && /^\d{4}-\d{2}-\d{2}$/.test(k) && !data.days[k]) { data.days[k] = true; n++; const w = (j.data.why || {})[k]; if (WHY.some((x) => x[0] === w)) data.why[k] = w; }
+      if (/^\d{4}-\d{2}-\d{2}$/.test(j.data.start) && j.data.start < data.start) data.start = j.data.start;
       await save(); closeSheet(); render(); toast(n ? `${n}日分を取り込みました` : '新しい記録はありませんでした');
     } catch (_) { toast('取り込めませんでした'); }
   };
@@ -203,7 +269,8 @@
 
   // ---------- 起動 ----------
   (async () => {
-    try { db = await openDB(); const v = await idbGet(); if (v && v.days) data = v; } catch (_) { toast('データを読みこめませんでした'); }
+    try { db = await openDB(); const v = await idbGet(); if (v && v.days) data = { why: {}, ...v };
+      if (!data.start) { data.start = v && v.updatedAt ? iso(new Date(v.updatedAt)) : todayISO(); await idbPut(data); } } catch (_) { toast('データを読みこめませんでした'); }
     render();
   })();
   let lastDay = todayISO();
