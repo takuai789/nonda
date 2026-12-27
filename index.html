@@ -112,13 +112,12 @@
   .sh-h b { font-size: 17px; font-weight: 900; color: var(--ink); }
   .sh-h button { border: 0; background: none; color: var(--ink); font-weight: 700; font-size: 15px; padding: 8px; cursor: pointer; }
   #fabQuit { position: fixed; left: 16px; right: 16px; bottom: calc(72px + var(--safe-b)); z-index: 6; max-width: 488px; width: calc(100% - 32px); margin: 0 auto; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink), 0 8px 22px rgba(30,46,79,.2); }
-  .qt { display: block; width: 100%; border: 0; border-radius: 20px; background: var(--ink); color: #fff; text-align: left; padding: 20px; margin-top: 12px; cursor: pointer; }
-  .qt > span { display: block; } .qw { font-size: 25px; font-weight: 900; line-height: 1.4; overflow-wrap: anywhere; } .qg { font-size: 15.5px; font-weight: 700; line-height: 1.5; margin-top: 12px; padding-left: 30px; position: relative; overflow-wrap: anywhere; }
-  .qg svg { position: absolute; left: 0; top: 1px; width: 22px; height: 22px; color: #FF9B84; } .qs { font-size: 12.5px; color: #C3CADB; margin-top: 10px; }
+  .qt { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; width: 100%; border: 0; border-radius: 14px; background: var(--ink); color: #fff; text-align: left; padding: 12px 16px; margin-top: 8px; cursor: pointer; }
+  .qt > span { display: block; } .qw { font-size: 17px; font-weight: 900; line-height: 1.45; overflow-wrap: anywhere; } .qg { grid-column: 1 / -1; font-size: 13px; font-weight: 700; line-height: 1.5; margin-top: 4px; padding-left: 22px; position: relative; overflow-wrap: anywhere; }
+  .qg svg { position: absolute; left: 0; top: 2px; width: 16px; height: 16px; color: #FF9B84; } .qs { font-size: 12px; color: #C3CADB; max-width: 38vw; overflow-wrap: anywhere; }
   .in { display: block; width: 100%; border: 1.5px solid rgba(30,46,79,.25); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 17px; font-weight: 700; padding: 13px 14px; margin: 6px 0 14px; outline: none; -webkit-user-select: text; user-select: text; }
   .in:focus { border-color: var(--ink); } .in::placeholder { color: #A5A9B4; font-weight: 500; } label.q { display: block; margin-top: 0; }
   select.in { -webkit-appearance: none; appearance: none; padding-right: 40px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%231E2E4F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 15px center / 12px 8px; } select.in.none { color: #7B8090; font-weight: 500; }
-  .qp { font-size: 14.5px; font-weight: 900; color: var(--ink); margin: -6px 2px 14px; line-height: 1.5; overflow-wrap: anywhere; } .qp:empty { display: none; }
   .sub-btn.go { background: var(--ink); color: #fff; font-size: 16.5px; font-weight: 900; } .nodata b { color: var(--ink); }
   .sub-btn { display: block; width: 100%; border: 0; border-radius: 12px; background: var(--card); color: var(--ink); font-weight: 700; font-size: 15px; padding: 15px; margin-top: 10px; cursor: pointer; }
   .hint { font-size: 12.5px; color: var(--sub); line-height: 1.6; margin: 10px 4px 0; }
@@ -158,7 +157,7 @@
 
 <script>
 (() => {
-  const APP_VERSION = '1.5.1';
+  const APP_VERSION = '1.5.2';
   const $ = (id) => document.getElementById(id);
   const WD = ['日', '月', '火', '水', '木', '金', '土'];
   const pad = (n) => String(n).padStart(2, '0');
@@ -365,16 +364,15 @@
     $('ana').innerHTML = h;
   }
 
-  // ---------- やめたもの（「◯◯は、もうやめた。」と自分に言いきかせる一覧） ----------
+  // ---------- やめたもの（自分に言いきかせるための一覧） ----------
   function renderQuit() {
     const m = $('quit'), l = [...data.quits].sort((a, b) => b.createdAt - a.createdAt); m.textContent = '';
-    if (!l.length) { m.innerHTML = '<div class="a-card nodata"><b>もうやめたものを、ここに言い切っておく。</b><br>読み返して「そう、やめたんだった」と<br>思い出すための一覧です。</div>'; return; }
+    if (!l.length) { m.innerHTML = '<div class="a-card nodata"><b>もうやめたものを、ここに並べておく。</b><br>読み返して「そう、やめたんだった」と<br>思い出すための一覧です。</div>'; return; }
     const el = (tag, cls, text) => { const x = document.createElement(tag); x.className = cls; if (text != null) x.textContent = text; return x; };
     for (const q of l) {
       const b = el('button', 'qt'); b.dataset.q = q.id;
-      const h = el('span', 'qw', q.what); h.append(el('span', 'qe', 'は、'), document.createElement('br'), el('span', 'qe', 'もうやめた。')); b.append(h);
+      b.append(el('span', 'qw', q.what)); if (q.since) b.append(el('span', 'qs', q.since));
       if (q.good) { const g = el('span', 'qg'); g.innerHTML = HANA; g.append(el('span', '', q.good)); b.append(g); }
-      if (q.since) b.append(el('span', 'qs', q.since + 'から'));
       m.append(b);
     }
   }
@@ -383,21 +381,20 @@
   function openQuit(q) {
     const F = (id, label, ph, opt) => `<label class="q" for="${id}">${label}${opt ? '<small>任意</small>' : ''}</label><input class="in" id="${id}" type="text" placeholder="${ph}" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">`;
     $('sheet').innerHTML = `<div class="grab"></div><div class="sh-h"><b>${q ? 'やめたものを直す' : 'やめたもの'}</b><button id="qClose">閉じる</button></div>
-      ${F('qWhat', 'なにをやめた？', '例：寝る前のスマホ')}<div class="qp" id="qPrev"></div>
+      ${F('qWhat', 'なにをやめた？', '例：寝る前のスマホ')}
       ${F('qGood', '良くなったこと', '例：朝がラク', true)}<label class="q" for="qSince">いつやめた？<small>任意</small></label><select class="in" id="qSince"></select>
-      <button class="sub-btn go" id="qOk">${q ? '保存' : '言い切る'}</button>${q ? '<button class="undo" id="qDel">一覧から消す</button>' : ''}`;
+      <button class="sub-btn go" id="qOk">${q ? '保存' : '足す'}</button>${q ? '<button class="undo" id="qDel">一覧から消す</button>' : ''}`;
     const clean = (id) => $(id).value.replace(/\s+/g, ' ').trim();
     const whatOf = () => clean('qWhat').replace(/(は、?|を、?)?(もう、?)?やめた[。！!]?$/, '') || clean('qWhat');
-    const prev = () => { const w = whatOf(); $('qPrev').textContent = w ? `「${w}は、もうやめた。」` : ''; };
     if (q) { $('qWhat').value = q.what; $('qGood').value = q.good || ''; }
     // 年で選ぶ。前に自由な文字で書いたもの（「2026年の秋」など）は、選択肢に残して消えないようにする
     const ys = $('qSince'), old = q && q.since || '', Y = +todayISO().slice(0, 4), years = Array.from({ length: 61 }, (_, i) => `${Y - i}年`);
     ys.append(new Option('選ばない', '')); if (old && !years.includes(old)) ys.append(new Option(old, old)); years.forEach((y) => ys.append(new Option(y, y)));
     ys.value = old; ys.onchange = () => ys.classList.toggle('none', !ys.value); ys.onchange();
-    prev(); $('qWhat').oninput = prev; $('qClose').onclick = closeSheet;
+    $('qClose').onclick = closeSheet;
     let busy = false;
     const ok = async () => {
-      // 「は、もうやめた」まで書いてあれば、重ならないように取る
+      // 「は、もうやめた」まで書いてあれば、名前だけにする
       const what = whatOf(), good = clean('qGood'), since = $('qSince').value, now = Date.now();
       if (!what) { toast('やめたものを書いてください'); $('qWhat').focus(); return; }
       if (busy) return; busy = true;
