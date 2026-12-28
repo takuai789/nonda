@@ -111,8 +111,9 @@
   .sh-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
   .sh-h b { font-size: 17px; font-weight: 900; color: var(--ink); }
   .sh-h button { border: 0; background: none; color: var(--ink); font-weight: 700; font-size: 15px; padding: 8px; cursor: pointer; }
-  #fabQuit { position: fixed; left: 16px; right: 16px; bottom: calc(72px + var(--safe-b)); z-index: 6; max-width: 488px; width: calc(100% - 32px); margin: 0 auto; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink), 0 8px 22px rgba(30,46,79,.2); }
+  #fabQuit, #fabDrift { position: fixed; left: 16px; right: 16px; bottom: calc(72px + var(--safe-b)); z-index: 6; max-width: 488px; width: calc(100% - 32px); margin: 0 auto; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink), 0 8px 22px rgba(30,46,79,.2); }
   .qt { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; width: 100%; border: 0; border-radius: 14px; background: var(--ink); color: #fff; text-align: left; padding: 12px 16px; margin-top: 8px; cursor: pointer; }
+  .qt.dr { background: var(--card); color: var(--ink); }
   .qt > span { display: block; } .qw { font-size: 17px; font-weight: 900; line-height: 1.45; overflow-wrap: anywhere; } .qg { grid-column: 1 / -1; font-size: 13px; font-weight: 700; line-height: 1.5; margin-top: 4px; padding-left: 22px; position: relative; overflow-wrap: anywhere; }
   .qg svg { position: absolute; left: 0; top: 2px; width: 16px; height: 16px; color: #FF9B84; } .qs { font-size: 12px; color: #C3CADB; max-width: 38vw; overflow-wrap: anywhere; }
   .in { display: block; width: 100%; border: 1.5px solid rgba(30,46,79,.25); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 17px; font-weight: 700; padding: 13px 14px; margin: 6px 0 14px; outline: none; -webkit-user-select: text; user-select: text; }
@@ -140,13 +141,16 @@
 </div>
 <main id="main"></main>
 <main id="ana" hidden></main>
+<main id="drift" hidden></main>
 <main id="quit" hidden></main>
+<button class="fab" id="fabDrift" hidden>＋ 惰性かも、を足す</button>
 <button class="fab" id="fabQuit" hidden>＋ やめたものを足す</button>
 <div class="fabs" id="fabs"><button class="fab" id="fab"></button><button class="fab top" id="fabTop"></button></div>
 <div class="stamp" id="stamp" aria-hidden="true"><div></div></div>
 <nav class="tabbar" id="tabbar">
   <button data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 3v3M16 3v3"/></svg>カレンダー</button>
   <button data-tab="ana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>分析</button>
+  <button data-tab="drift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9c2.400-2.800 4.700-2.800 7.100 0s4.700 2.800 7.100 0c1.600-1.900 3.100-2.500 4.800-1.900M2.500 16c2.400-2.800 4.700-2.800 7.100 0s4.700 2.800 7.100 0c1.600-1.900 3.100-2.500 4.800-1.900"/></svg>惰性？</button>
   <button data-tab="quit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.2 9.5"/></svg>やめたもの</button>
 </nav>
 <div class="scrim" id="scrim"></div>
@@ -157,7 +161,7 @@
 
 <script>
 (() => {
-  const APP_VERSION = '1.5.3';
+  const APP_VERSION = '1.6.0';
   const $ = (id) => document.getElementById(id);
   const WD = ['日', '月', '火', '水', '木', '金', '土'];
   const pad = (n) => String(n).padStart(2, '0');
@@ -172,9 +176,10 @@
   // data = { days: { 'YYYY-MM-DD': true }（のんだ日）, start: 'YYYY-MM-DD'（使い始めた日）,
   //          why: { 'YYYY-MM-DD': 'shigoto' | 'hoka' }（仕事か仕事以外か。任意。v1.1.0 の 'dasei' / 'funiki' は仕事以外として扱う）,
   //          enkai: { 'YYYY-MM-DD': true }（宴会に行ったけど、のまなかった日＝最高評価。days とは同時に付かない）,
-  //          quits: [{ id, what（やめたもの）, good（良くなったこと。任意）, since（いつやめたか。任意・「2024年」の形。v1.5.0で書いた自由な文字もそのまま残す）, createdAt, updatedAt }], updatedAt }
+  //          quits: [{ id, what（やめたもの）, good（良くなったこと。任意）, since（いつやめたか。任意・「2024年」の形。v1.5.0で書いた自由な文字もそのまま残す）, createdAt, updatedAt }],
+  //          drifts: [{ id, what（惰性でやっている気がするもの）, createdAt, updatedAt }]（やめたら同じ id で quits へ移す）, updatedAt }
   const DB_NAME = 'nonda-db', STORE = 'kv', KEY = 'main', SCHEMA = 'nonda.v1', BK_KEY = 'nonda.lastBackupAt';
-  let db = null, data = { days: {}, why: {}, enkai: {}, quits: [], updatedAt: 0 }, calMonth = null;
+  let db = null, data = { days: {}, why: {}, enkai: {}, quits: [], drifts: [], updatedAt: 0 }, calMonth = null;
   const openDB = () => new Promise((res, rej) => { const q = indexedDB.open(DB_NAME, 1); q.onupgradeneeded = () => q.result.createObjectStore(STORE); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
   const idbGet = () => new Promise((res, rej) => { const r = db.transaction(STORE).objectStore(STORE).get(KEY); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
   const idbPut = (v) => new Promise((res, rej) => { const t = db.transaction(STORE, 'readwrite'); t.objectStore(STORE).put(v, KEY); t.oncomplete = res; t.onerror = () => rej(t.error); });
@@ -210,10 +215,10 @@
   const whyOf = (k) => data.days[k] && WHY.find((w) => w[0] === whyKey(data.why[k]));
   // 変更して保存。保存できなければ元に戻す
   async function change(fn, msg) {
-    const before = JSON.stringify([data.days, data.why, data.enkai, data.quits]);
+    const before = JSON.stringify([data.days, data.why, data.enkai, data.quits, data.drifts]);
     fn(); render();
     try { await save(); if (msg) toast(msg); return true; }
-    catch (_) { [data.days, data.why, data.enkai, data.quits] = JSON.parse(before); render(); toast('保存できませんでした'); return false; }
+    catch (_) { [data.days, data.why, data.enkai, data.quits, data.drifts] = JSON.parse(before); render(); toast('保存できませんでした'); return false; }
   }
   const clearDay = (k) => { delete data.days[k]; delete data.why[k]; delete data.enkai[k]; };
   const buzz = () => { try { navigator.vibrate && navigator.vibrate(14); } catch (_) {} };
@@ -247,7 +252,7 @@
 
   // ---------- 表示 ----------
   function render() {
-    if (tab === 'ana') renderAna(); else if (tab === 'quit') renderQuit();
+    if (tab === 'ana') renderAna(); else if (tab === 'quit') renderQuit(); else if (tab === 'drift') renderDrift();
     const t = todayISO(), thisM = t.slice(0, 7);
     if (!calMonth) calMonth = thisM;
     const [y, m] = calMonth.split('-').map(Number), lead = new Date(y, m - 1, 1).getDay(), dim = new Date(y, m, 0).getDate();
@@ -294,7 +299,7 @@
   // ---------- 分析 ----------
   let tab = 'cal', per = 30;
   function setTab(x) {
-    tab = x; $('main').hidden = $('fabs').hidden = x !== 'cal'; $('ana').hidden = x !== 'ana'; $('quit').hidden = $('fabQuit').hidden = x !== 'quit'; document.body.classList.toggle('ana', x === 'ana');
+    tab = x; $('main').hidden = $('fabs').hidden = x !== 'cal'; $('ana').hidden = x !== 'ana'; $('quit').hidden = $('fabQuit').hidden = x !== 'quit'; $('drift').hidden = $('fabDrift').hidden = x !== 'drift'; document.body.classList.toggle('ana', x === 'ana');
     $('tabbar').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.tab === x)); render(); window.scrollTo(0, 0);
   }
   $('tabbar').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b && b.dataset.tab !== tab) setTab(b.dataset.tab); };
@@ -378,13 +383,57 @@
   }
   $('quit').addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (b) openQuit(data.quits.find((q) => q.id === b.dataset.q)); });
   $('fabQuit').onclick = () => openQuit(null);
+  const F = (id, label, ph, opt) => `<label class="q" for="${id}">${label}${opt ? '<small>任意</small>' : ''}</label><input class="in" id="${id}" type="text" placeholder="${ph}" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">`;
+  const cleanIn = (id) => $(id).value.replace(/\s+/g, ' ').trim();
+  // 改行キーで確定。日本語変換の確定のEnterでは送らない
+  function bindIn(ok) {
+    let comp = false, compAt = 0;
+    $('sheet').querySelectorAll('input.in').forEach((f) => {
+      f.addEventListener('compositionstart', () => { comp = true; }); f.addEventListener('compositionend', () => { comp = false; compAt = Date.now(); });
+      f.addEventListener('focus', () => setTimeout(() => f.scrollIntoView({ block: 'center' }), 300));
+      f.addEventListener('keydown', (e) => { if (e.key !== 'Enter' || comp || e.isComposing || e.keyCode === 229 || Date.now() - compAt < 60) return; e.preventDefault(); ok(); });
+    });
+  }
+  // ---------- 惰性？（やめるか決めていない、気になっているもの） ----------
+  function renderDrift() {
+    const m = $('drift'), l = [...data.drifts].sort((a, b) => b.createdAt - a.createdAt); m.textContent = '';
+    if (!l.length) { m.innerHTML = '<div class="a-card nodata"><b>最近、惰性でやってるかも。</b><br>そう感じたものを、ここに並べておく。<br>やめるかどうかは、決めなくて大丈夫です。</div>'; return; }
+    for (const d of l) { const b = document.createElement('button'), n = document.createElement('span'); b.className = 'qt dr'; b.dataset.d = d.id; n.className = 'qw'; n.textContent = d.what; b.append(n); m.append(b); }
+  }
+  $('drift').addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (b) openDrift(data.drifts.find((d) => d.id === b.dataset.d)); });
+  $('fabDrift').onclick = () => openDrift(null);
+  function openDrift(d) {
+    $('sheet').innerHTML = `<div class="grab"></div><div class="sh-h"><b>惰性？</b><button id="dClose">閉じる</button></div>
+      ${F('dWhat', 'なにが惰性っぽい？', '例：動画のながら見')}
+      <button class="sub-btn go" id="dOk">${d ? '保存' : '足す'}</button>${d ? '<button class="sub-btn" id="dQuit">もうやめた（やめたものへ移す）</button><button class="undo" id="dDel">一覧から消す</button>' : ''}`;
+    if (d) $('dWhat').value = d.what;
+    $('dClose').onclick = closeSheet;
+    let busy = false; const once = (fn) => async () => { if (busy) return; busy = true; await fn(); busy = false; };
+    const need = () => { const v = cleanIn('dWhat'); if (!v) { toast('なにか書いてください'); $('dWhat').focus(); } return v; };
+    const ok = once(async () => {
+      const what = need(), now = Date.now(); if (!what) return;
+      if (await change(() => {
+        if (d) data.drifts = data.drifts.map((x) => x.id === d.id ? { ...x, what, updatedAt: now } : x);
+        else data.drifts.push({ id: now.toString(36) + Math.random().toString(36).slice(2, 7), what, createdAt: now, updatedAt: now });
+      }, d ? '保存しました' : '足しました')) { closeSheet(); if (!d) window.scrollTo(0, 0); }
+    });
+    bindIn(ok); $('dOk').onclick = ok;
+    if (d) {
+      const back = () => change(() => { data.quits = data.quits.filter((x) => x.id !== d.id); data.drifts.push(d); });
+      $('dQuit').onclick = once(async () => {
+        const what = need(), now = Date.now(); if (!what) return;
+        if (await change(() => { data.drifts = data.drifts.filter((x) => x.id !== d.id); data.quits.push({ id: d.id, what, good: '', since: todayISO().slice(0, 4) + '年', createdAt: now, updatedAt: now }); })) { closeSheet(); toast('もう、やめた！', back); }
+      });
+      $('dDel').onclick = once(async () => { if (await change(() => { data.drifts = data.drifts.filter((x) => x.id !== d.id); })) { closeSheet(); toast('消しました', back); } });
+    }
+    $('scrim').classList.add('on'); $('sheet').classList.add('on'); if (!d) $('dWhat').focus();
+  }
   function openQuit(q) {
-    const F = (id, label, ph, opt) => `<label class="q" for="${id}">${label}${opt ? '<small>任意</small>' : ''}</label><input class="in" id="${id}" type="text" placeholder="${ph}" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">`;
     $('sheet').innerHTML = `<div class="grab"></div><div class="sh-h"><b>${q ? 'やめたものを直す' : 'やめたもの'}</b><button id="qClose">閉じる</button></div>
       ${F('qWhat', 'なにをやめた？', '例：寝る前のスマホ')}
       ${F('qGood', '良くなったこと', '例：朝がラク', true)}<label class="q" for="qSince">いつやめた？<small>任意</small></label><select class="in" id="qSince"></select>
       <button class="sub-btn go" id="qOk">${q ? '保存' : '足す'}</button>${q ? '<button class="undo" id="qDel">一覧から消す</button>' : ''}`;
-    const clean = (id) => $(id).value.replace(/\s+/g, ' ').trim();
+    const clean = cleanIn;
     const whatOf = () => clean('qWhat').replace(/(は、?|を、?)?(もう、?)?やめた[。！!]?$/, '') || clean('qWhat');
     if (q) { $('qWhat').value = q.what; $('qGood').value = q.good || ''; }
     // 年で選ぶ。前に自由な文字で書いたもの（「2026年の秋」など）は、選択肢に残して消えないようにする
@@ -404,12 +453,7 @@
       }, q ? '保存しました' : 'もう、やめた！');
       busy = false; if (done) { closeSheet(); if (!q) window.scrollTo(0, 0); }
     };
-    let comp = false, compAt = 0;   // 日本語変換の確定のEnterでは送らない
-    $('sheet').querySelectorAll('input.in').forEach((f) => {
-      f.addEventListener('compositionstart', () => { comp = true; }); f.addEventListener('compositionend', () => { comp = false; compAt = Date.now(); });
-      f.addEventListener('focus', () => setTimeout(() => f.scrollIntoView({ block: 'center' }), 300));
-      f.addEventListener('keydown', (e) => { if (e.key !== 'Enter' || comp || e.isComposing || e.keyCode === 229 || Date.now() - compAt < 60) return; e.preventDefault(); ok(); });
-    });
+    bindIn(ok);
     $('qOk').onclick = ok;
     if (q) $('qDel').onclick = async () => {
       if (await change(() => { data.quits = data.quits.filter((x) => x.id !== q.id); })) { closeSheet(); toast('消しました', () => change(() => { data.quits.push(q); })); }
@@ -473,7 +517,13 @@
         const c = { id: x.id, what: x.what, good: String(x.good || ''), since: String(x.since || ''), createdAt: Number(x.createdAt) || Date.now(), updatedAt: Number(x.updatedAt) || 0 }, o = data.quits.find((y) => y.id === c.id);
         if (!o) { data.quits.push(c); qn++; } else if (c.updatedAt > o.updatedAt) { Object.assign(o, c); qn++; }
       }
-      await save(); closeSheet(); render(); toast(n || qn ? `${[n && `${n}日分`, qn && `やめたもの${qn}件`].filter(Boolean).join('と')}を取り込みました` : '新しい記録はありませんでした');
+      let dn = 0;   // もう「やめたもの」へ移したものは、惰性？に戻さない
+      for (const x of Array.isArray(j.data.drifts) ? j.data.drifts : []) if (x && typeof x.id === 'string' && typeof x.what === 'string' && x.what.trim() && !data.quits.some((y) => y.id === x.id)) {
+        const c = { id: x.id, what: x.what, createdAt: Number(x.createdAt) || Date.now(), updatedAt: Number(x.updatedAt) || 0 }, o = data.drifts.find((y) => y.id === c.id);
+        if (!o) { data.drifts.push(c); dn++; } else if (c.updatedAt > o.updatedAt) { Object.assign(o, c); dn++; }
+      }
+      data.drifts = data.drifts.filter((x) => !data.quits.some((y) => y.id === x.id));
+      await save(); closeSheet(); render(); toast(n || qn || dn ? `${[n && `${n}日分`, qn && `やめたもの${qn}件`, dn && `惰性？${dn}件`].filter(Boolean).join('と')}を取り込みました` : '新しい記録はありませんでした');
     } catch (_) { toast('取り込めませんでした'); }
   };
 
@@ -486,7 +536,7 @@
 
   // ---------- 起動 ----------
   (async () => {
-    try { db = await openDB(); const v = await idbGet(); if (v && v.days) data = { why: {}, enkai: {}, quits: [], ...v };
+    try { db = await openDB(); const v = await idbGet(); if (v && v.days) data = { why: {}, enkai: {}, quits: [], drifts: [], ...v };
       if (!data.start) { data.start = v && v.updatedAt ? iso(new Date(v.updatedAt)) : todayISO(); await idbPut(data); } } catch (_) { toast('データを読みこめませんでした'); }
     setTab('cal');
   })();

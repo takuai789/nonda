@@ -5,7 +5,7 @@
 // - アイコン等の静的アセットはキャッシュ優先（速さ重視）
 // CACHE の数字を上げるたびに「新しいバージョン」として検知される。
 // リリース時は index.html の APP_VERSION と必ずセットで上げること。
-const CACHE = 'nonda-v1-5-3';
+const CACHE = 'nonda-v1-6-0';
 const ASSETS = [
   './',
   './index.html',
@@ -24,8 +24,6 @@ self.addEventListener('install', (e) => {
     const c = await caches.open(CACHE);
     await c.addAll(ASSETS.filter((u) => u !== './' && u !== './index.html').map((u) => new Request(u, { cache: 'reload' })));
     await c.put('./index.html', res);
-    // v1.5.3 だけ：お知らせが出なくなった端末にも届くように、待たずに切りかえる。次の版ではこの行を消す
-    await self.skipWaiting();
   })());
 });
 
