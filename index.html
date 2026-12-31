@@ -133,8 +133,42 @@
   .toast.on { opacity: 1; transform: translate(-50%, 0); }
   #updateBanner { display: none; position: fixed; left: 16px; right: 16px; bottom: calc(142px + var(--safe-b)); z-index: 30; border: 0; background: var(--ink); color: #fff; border-radius: 14px; padding: 14px 16px; font-weight: 700; font-size: 14px; justify-content: center; cursor: pointer; }
 </style>
+<style>/* 画面の端まで引っぱっても弾まないようにする */ html, body, .sheet { overscroll-behavior-y: none; }</style>
 </head>
 <body>
+<script>
+/* 共通：読みこみ・保存に失敗したら、画面の上で知らせる（2026-12） */
+(function () {
+  function tell(kind) {
+    if (document.getElementById('sv-fail') || !document.body) return;
+    var el = document.createElement('div'); el.id = 'sv-fail'; el.setAttribute('role', 'alert');
+    el.setAttribute('style', 'position:fixed;left:12px;right:12px;margin:0 auto;max-width:420px;box-sizing:border-box;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:99999;padding:14px 16px 10px;border-radius:16px;background:#fff;color:#1c1c1e;font:600 14px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;text-align:left;box-shadow:0 10px 34px rgba(0,0,0,.32)');
+    var b = 'border:0;background:none;padding:9px 12px;font:700 15px -apple-system,sans-serif;cursor:pointer;';
+    el.innerHTML = '<div>' + (kind === 'load' ? '記録を読みこめませんでした。このまま入力せず、アプリを開き直してください。' : '保存できませんでした。開き直してから、もう一度入れてください。') + '</div><div style="display:flex;justify-content:flex-end;margin-top:4px"><button type="button" style="' + b + 'color:#6b6b70">閉じる</button><button type="button" style="' + b + 'color:#0a58ca">開き直す</button></div>';
+    var bs = el.querySelectorAll('button');
+    bs[0].onclick = function () { el.remove(); }; bs[1].onclick = function () { location.reload(); };
+    document.body.appendChild(el);
+  }
+  window.svFail = tell;
+  try {
+    var tx = IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction = function (stores, mode) {
+      var w = mode === 'readwrite', t;
+      try { t = tx.apply(this, arguments); } catch (e) { if (!e || e.name !== 'NotFoundError') tell(w ? 'save' : 'load'); throw e; }
+      t.addEventListener('abort', function () { if (t.error) tell(w ? 'save' : 'load'); });
+      if (!w) t.addEventListener('error', function () { tell('load'); });
+      return t;
+    };
+    var op = IDBFactory.prototype.open;
+    IDBFactory.prototype.open = function () { var q = op.apply(this, arguments); q.addEventListener('error', function () { if (q.error && q.error.name !== 'AbortError') tell('load'); }); return q; };
+  } catch (e) {}
+  try {
+    var set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function () { try { return set.apply(this, arguments); } catch (e) { tell('save'); throw e; } };
+  } catch (e) {}
+})();
+</script>
+
 <div class="nav">
   <div class="title">NONDA</div>
   <button class="icon-btn" id="setBtn" aria-label="設定"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.7"/><circle cx="8" cy="17" r="2.7"/></svg></button>
@@ -161,7 +195,7 @@
 
 <script>
 (() => {
-  const APP_VERSION = '1.6.0';
+  const APP_VERSION = '1.6.1';
   const $ = (id) => document.getElementById(id);
   const WD = ['日', '月', '火', '水', '木', '金', '土'];
   const pad = (n) => String(n).padStart(2, '0');
@@ -183,7 +217,15 @@
   const openDB = () => new Promise((res, rej) => { const q = indexedDB.open(DB_NAME, 1); q.onupgradeneeded = () => q.result.createObjectStore(STORE); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
   const idbGet = () => new Promise((res, rej) => { const r = db.transaction(STORE).objectStore(STORE).get(KEY); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
   const idbPut = (v) => new Promise((res, rej) => { const t = db.transaction(STORE, 'readwrite'); t.objectStore(STORE).put(v, KEY); t.oncomplete = res; t.onerror = () => rej(t.error); });
-  async function save() { data.updatedAt = Date.now(); await idbPut(data); }
+  // 読みこめなかったときに、空のデータで上書きしないための印。読みこめるまで保存しない
+  let loaded = false;
+  async function loadMain() {
+    for (let i = 0; i < 3; i++) {
+      try { db = await openDB(); const v = await idbGet(); loaded = true; return v; } catch (_) { await new Promise((r) => setTimeout(r, 250 * (i + 1))); }
+    }
+    svFail('load'); throw new Error('load');
+  }
+  async function save() { if (!loaded) { svFail('load'); throw new Error('not loaded'); } data.updatedAt = Date.now(); await idbPut(data); }
 
   // ---------- のんでない日 ----------
   // 使い始めた日（それより前に「のんだ」があればその日）から昨日までで、「のんだ」が付いていない日。今日は終わるまで数えない（宴会の印が付いたときは数える）
@@ -536,7 +578,7 @@
 
   // ---------- 起動 ----------
   (async () => {
-    try { db = await openDB(); const v = await idbGet(); if (v && v.days) data = { why: {}, enkai: {}, quits: [], drifts: [], ...v };
+    try { const v = await loadMain(); if (v && v.days) data = { why: {}, enkai: {}, quits: [], drifts: [], ...v };
       if (!data.start) { data.start = v && v.updatedAt ? iso(new Date(v.updatedAt)) : todayISO(); await idbPut(data); } } catch (_) { toast('データを読みこめませんでした'); }
     setTab('cal');
   })();
